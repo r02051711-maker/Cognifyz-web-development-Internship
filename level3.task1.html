@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Image Gallery & Slideshow</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ── CSS VARIABLES ─────────────────────────────── */
+    :root {
+      --pink:    #e91e8c;
+      --dark:    #1a1a2e;
+      --light:   #fdf6fb;
+      --card-bg: #ffffff;
+      --radius:  12px;
+      --shadow:  0 8px 30px rgba(233,30,140,0.15);
+    }
+
+    /* ── RESET ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans',sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      padding: 40px 20px;
+    }
+
+    /* ── PAGE HEADING ──────────────────────────────── */
+    .page-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .page-title .badge {
+      display: inline-block;
+      background: var(--pink);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .page-title h1 {
+      font-family:Arial, Helvetica, sans-serif ;
+      font-size: 2.4rem;
+      color: var(--dark);
+    }
+
+    .page-title p {
+      color: #777;
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SECTION LABEL
+    ═══════════════════════════════════════════════ */
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+
+    .section-desc {
+      color: #888;
+      font-size: 0.88rem;
+      margin-bottom: 24px;
+    }
+
+    .section-wrap {
+      max-width: 1000px;
+      margin: 0 auto 70px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       PART 1 – THUMBNAIL GALLERY (CSS Lightbox)
+    ═══════════════════════════════════════════════ */
+
+    /* Grid of thumbnails */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    /* Each thumbnail uses the <a href="#img-N"> target trick */
+    .gallery-grid a {
+      display: block;
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .gallery-grid img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease, filter 0.35s ease;
+      filter: brightness(0.92);
+    }
+
+    .gallery-grid a:hover img {
+      transform: scale(1.07);
+      filter: brightness(1.05);
+    }
+
+    /* Overlay label on thumbnail */
+    .gallery-grid a::after {
+      content: '🔍 View';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(233, 30, 140, 0.0);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.3s;
+      border-radius: var(--radius);
+    }
+
+    .gallery-grid a:hover::after {
+      background: rgba(233, 30, 140, 0.4);
+    }
+
+    /* ── LIGHTBOX OVERLAY (pure CSS :target trick) ── */
+    .lightbox {
+      display: none;               /* hidden by default */
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 26, 46, 0.88);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* When URL hash matches the lightbox id, show it */
+    .lightbox:target {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 780px;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+      animation: slideUp 0.35s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+
+    .lightbox-content img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-info {
+      padding: 16px 20px;
+    }
+
+    .lightbox-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--dark);
+    }
+
+    .lightbox-info p {
+      font-size: 0.83rem;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    /* Close button = link back to # (removes target) */
+    .lightbox-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: var(--pink);
+      color: #fff;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      text-decoration: none;
+      font-weight: 700;
+      z-index: 10;
+      line-height: 1;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .lightbox-close:hover {
+      background: #c0156d;
+      transform: scale(1.1);
+    }
+
+    /* ═══════════════════════════════════════════════
+       PART 2 – AUTO SLIDESHOW (Pure CSS animation)
+    ═══════════════════════════════════════════════ */
+    .slideshow-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      height: 420px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: #111;
+    }
+
+    /* Each slide is stacked absolutely, hidden by default */
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      animation: slideShow 20s infinite;  /* 5 slides × 4s each = 20s cycle */
+    }
+
+    /* Stagger each slide by 4s delay */
+    .slide:nth-child(1) { animation-delay:  0s; }
+    .slide:nth-child(2) { animation-delay:  4s; }
+    .slide:nth-child(3) { animation-delay:  8s; }
+    .slide:nth-child(4) { animation-delay: 12s; }
+    .slide:nth-child(5) { animation-delay: 16s; }
+
+    /*
+      Each slide:
+      - fades in at 0%
+      - stays visible until ~(4/20)=20% of total cycle
+      - fades out before the next slide comes in
+    */
+    @keyframes slideShow {
+      0%   { opacity: 0; transform: scale(1.04); }
+      5%   { opacity: 1; transform: scale(1);    }
+      20%  { opacity: 1; transform: scale(1.02); }
+      25%  { opacity: 0; transform: scale(1.05); }
+      100% { opacity: 0; }
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Caption overlay on each slide */
+    .slide-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(26,26,46,0.85));
+      color: #fff;
+      padding: 40px 24px 22px;
+    }
+
+    .slide-caption h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+
+    .slide-caption p {
+      font-size: 0.82rem;
+      opacity: 0.8;
+    }
+
+    /* Dot indicators (CSS only — animate in sync with slides) */
+    .slide-dots {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      animation: dotActive 20s infinite;
+    }
+
+    .dot:nth-child(1) { animation-delay:  0s; }
+    .dot:nth-child(2) { animation-delay:  4s; }
+    .dot:nth-child(3) { animation-delay:  8s; }
+    .dot:nth-child(4) { animation-delay: 12s; }
+    .dot:nth-child(5) { animation-delay: 16s; }
+
+    @keyframes dotActive {
+      0%   { background: #fff; transform: scale(1.4); }
+      20%  { background: #fff; transform: scale(1.4); }
+      25%  { background: rgba(255,255,255,0.4); transform: scale(1); }
+      100% { background: rgba(255,255,255,0.4); transform: scale(1); }
+    }
+
+    /* PAUSED label */
+    .slideshow-wrapper:hover .slide {
+      animation-play-state: paused;
+    }
+    .slideshow-wrapper:hover .dot {
+      animation-play-state: paused;
+    }
+
+    .pause-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #aaa;
+      margin-top: 10px;
+    }
+
+    /* ── RESPONSIVE ────────────────────────────────── */
+    @media (max-width: 600px) {
+      .page-title h1    { font-size: 1.7rem; }
+      .gallery-grid     { grid-template-columns: repeat(2, 1fr); }
+      .slideshow-wrapper{ height: 260px; }
+      .slide-caption h3 { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── PAGE TITLE ───────────────────────────────── -->
+  <div class="page-title">
+    <div class="badge"> explores</div>
+    <h1>Image Manipulation</h1>
+    <p>Gallery with click-to-enlarge thumbnails &amp; auto CSS slideshow</p>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       PART 1 – IMAGE GALLERY (Click to Enlarge)
+  ═══════════════════════════════════════════════ -->
+  <div class="section-wrap">
+    <h2 class="section-label">📸  Image Gallery</h2>
+    <p class="section-desc">Click any thumbnail to enlarge in it...</p>
+
+    <!-- THUMBNAIL GRID -->
+    <div class="gallery-grid">
+      <a href="#img-1"><img src="https://picsum.photos/seed/munnar/400/300"   alt="Munnar" /></a>
+      <a href="#img-2"><img src="https://picsum.photos/seed/beach/400/300"    alt="Beach" /></a>
+      <a href="#img-3"><img src="https://picsum.photos/seed/forest/400/300"   alt="Forest" /></a>
+      <a href="#img-4"><img src="https://picsum.photos/seed/mountain/400/300" alt="Mountain" /></a>
+      <a href="#img-5"><img src="https://picsum.photos/seed/waterfall/400/300"alt="Waterfall" /></a>
+      <a href="#img-6"><img src="https://picsum.photos/seed/sunset/400/300"   alt="Sunset" /></a>
+    </div>
+
+    <!-- LIGHTBOX OVERLAYS — pure CSS :target trick -->
+    <!-- Each lightbox is hidden until URL hash = its id -->
+
+    <div class="lightbox" id="img-1">
+      <div class="lightbox-content">
+        <a class="lightbox-close" href="#">✕</a>
+        <img src="https://picsum.photos/seed/munnar/900/600" alt="Munnar" />
+        <div class="lightbox-info">
+          <h3>Munnar, Kerala</h3>
+          <p>Tea estates, misty hills, and the Western Ghats at 1600m.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lightbox" id="img-2">
+      <div class="lightbox-content">
+        <a class="lightbox-close" href="#">✕</a>
+        <img src="https://picsum.photos/seed/beach/900/600" alt="Beach" />
+        <div class="lightbox-info">
+          <h3>Coastal Beach</h3>
+          <p>Crystal-clear waters and pristine white sandy shores.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lightbox" id="img-3">
+      <div class="lightbox-content">
+        <a class="lightbox-close" href="#">✕</a>
+        <img src="https://picsum.photos/seed/forest/900/600" alt="Forest" />
+        <div class="lightbox-info">
+          <h3>Tropical Forest</h3>
+          <p>Dense canopies and rich biodiversity deep in the jungle.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lightbox" id="img-4">
+      <div class="lightbox-content">
+        <a class="lightbox-close" href="#">✕</a>
+        <img src="https://picsum.photos/seed/mountain/900/600" alt="Mountain" />
+        <div class="lightbox-info">
+          <h3>Mountain Range</h3>
+          <p>Snow-capped peaks soaring above the clouds.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lightbox" id="img-5">
+      <div class="lightbox-content">
+        <a class="lightbox-close" href="#">✕</a>
+        <img src="https://picsum.photos/seed/waterfall/900/600" alt="Waterfall" />
+        <div class="lightbox-info">
+          <h3>Hidden Waterfall</h3>
+          <p>A serene cascade tucked away in lush greenery.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lightbox" id="img-6">
+      <div class="lightbox-content">
+        <a class="lightbox-close" href="#">✕</a>
+        <img src="https://picsum.photos/seed/sunset/900/600" alt="Sunset" />
+        <div class="lightbox-info">
+          <h3>Golden Sunset</h3>
+          <p>Warm hues painting the sky at dusk.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       PART 2 – AUTO SLIDESHOW (Pure CSS @keyframes)
+  ═══════════════════════════════════════════════ -->
+  <div class="section-wrap">
+    <h2 class="section-label">🎞  Auto Slideshow</h2>
+    <p class="section-desc">Slides transition automatically every 4 seconds using CSS <code>@keyframes</code>. Hover to pause.</p>
+
+    <div class="slideshow-wrapper">
+
+      <!-- Slide 1 -->
+      <div class="slide">
+        <img src="https://picsum.photos/seed/munnar/900/520" alt="Munnar" />
+        <div class="slide-caption">
+          <h3>Munnar, Kerala</h3>
+          <p>Tea gardens and misty Western Ghats</p>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="slide">
+        <img src="https://picsum.photos/seed/beach/900/520" alt="Beach" />
+        <div class="slide-caption">
+          <h3>Coastal Paradise</h3>
+          <p>Pristine beaches and turquoise waters</p>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="slide">
+        <img src="https://picsum.photos/seed/forest/900/520" alt="Forest" />
+        <div class="slide-caption">
+          <h3>Tropical Rainforest</h3>
+          <p>Ancient trees and exotic wildlife</p>
+        </div>
+      </div>
+
+      <!-- Slide 4 -->
+      <div class="slide">
+        <img src="https://picsum.photos/seed/mountain/900/520" alt="Mountain" />
+        <div class="slide-caption">
+          <h3>Mountain Peaks</h3>
+          <p>Snow-capped ranges touching the sky</p>
+        </div>
+      </div>
+
+      <!-- Slide 5 -->
+      <div class="slide">
+        <img src="https://picsum.photos/seed/sunset/900/520" alt="Sunset" />
+        <div class="slide-caption">
+          <h3>Golden Hour</h3>
+          <p>Breathtaking sunsets over the horizon</p>
+        </div>
+      </div>
+
+      <!-- CSS-animated dot indicators -->
+      <div class="slide-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+
+    </div>
+    <p class="pause-hint">⏸ Hover over slideshow to pause</p>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web Developer Internship | Cognifyz Technologies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── VARIABLES ─────────────────────────────────── */
+    :root {
+      --pink:     #e91e8c;
+      --pink-lt:  #fce4f4;
+      --purple:   #7c3aed;
+      --dark:     #0f0e1a;
+      --white:    #ffffff;
+      --gray:     #64748b;
+      --bg:       #fafafa;
+      --radius:   14px;
+    }
+
+    /* ── RESET ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      line-height: 1.7;
+    }
+
+    /* ════════════════════════════════════════════════
+       NAVBAR
+    ════════════════════════════════════════════════ */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #eee;
+      padding: 14px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .nav-logo span { color: var(--pink); }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--gray);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--pink); }
+
+    .nav-cta {
+      background: var(--pink);
+      color: #fff !important;
+      padding: 8px 20px;
+      border-radius: 25px;
+      transition: background 0.2s, transform 0.2s !important;
+    }
+
+    .nav-cta:hover {
+      background: #c0156d !important;
+      transform: scale(1.04);
+    }
+
+    /* ════════════════════════════════════════════════
+       HERO SECTION
+    ════════════════════════════════════════════════ */
+    .hero {
+      background: linear-gradient(135deg, #0f0e1a 0%, #1e0a3c 60%, #3b0764 100%);
+      color: #fff;
+      padding: 100px 40px 90px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative blobs */
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 520px; height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(233,30,140,0.25) 0%, transparent 70%);
+      top: -120px; left: -100px;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,58,237,0.3) 0%, transparent 70%);
+      bottom: -100px; right: -80px;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(233,30,140,0.2);
+      border: 1px solid rgba(233,30,140,0.5);
+      color: #f472b6;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 25px;
+      margin-bottom: 22px;
+      animation: fadeDown 0.7s ease both;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 820px;
+      margin: 0 auto 20px;
+      animation: fadeDown 0.8s 0.1s ease both;
+    }
+
+    .hero h1 span { color: var(--pink); }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.72);
+      max-width: 580px;
+      margin: 0 auto 36px;
+      animation: fadeDown 0.8s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeDown 0.8s 0.3s ease both;
+    }
+
+    .btn-primary {
+      background: var(--pink);
+      color: #fff;
+      padding: 14px 36px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+      box-shadow: 0 8px 24px rgba(233,30,140,0.4);
+    }
+
+    .btn-primary:hover {
+      background: #c0156d;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(233,30,140,0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 14px 36px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.25);
+      transition: background 0.25s, transform 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.18);
+      transform: translateY(-2px);
+    }
+
+    /* Hero stats strip */
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 60px;
+      flex-wrap: wrap;
+      animation: fadeDown 0.8s 0.4s ease both;
+    }
+
+    .stat { text-align: center; }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--pink);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ════════════════════════════════════════════════
+       SHARED SECTION STYLES
+    ════════════════════════════════════════════════ */
+    .section {
+      padding: 80px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--pink-lt);
+      color: var(--pink);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .section-header p {
+      color: var(--gray);
+      font-size: 0.95rem;
+      max-width: 540px;
+      margin: 10px auto 0;
+    }
+
+    /* ════════════════════════════════════════════════
+       ABOUT / INTRODUCTION
+    ════════════════════════════════════════════════ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .about-text h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--dark);
+    }
+
+    .about-text p {
+      color: var(--gray);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .duration-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f3f0ff;
+      color: var(--purple);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 20px;
+      border-radius: 50px;
+      margin-top: 10px;
+    }
+
+    .about-card {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 20px;
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-card::before {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(233,30,140,0.2);
+      top: -60px; right: -60px;
+    }
+
+    .about-card h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 18px;
+      color: #f472b6;
+    }
+
+    .about-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .about-card ul li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.82);
+    }
+
+    .about-card ul li .icon {
+      width: 22px; height: 22px;
+      background: rgba(233,30,140,0.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #f472b6;
+    }
+
+    /* ════════════════════════════════════════════════
+       BENEFITS / HIGHLIGHTS
+    ════════════════════════════════════════════════ */
+    .bg-light { background: #f8f4ff; }
+
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .benefit-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 30px 24px;
+      border: 1px solid #ede9fe;
+      transition: transform 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .benefit-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      transform: scaleX(0);
+      transition: transform 0.3s;
+      transform-origin: left;
+    }
+
+    .benefit-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(124,58,237,0.12); }
+    .benefit-card:hover::after { transform: scaleX(1); }
+
+    .benefit-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .benefit-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--dark);
+    }
+
+    .benefit-card p {
+      font-size: 0.87rem;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* ════════════════════════════════════════════════
+       QUALIFICATIONS
+    ════════════════════════════════════════════════ */
+    .qual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .qual-col h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: var(--dark);
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--pink-lt);
+    }
+
+    .qual-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qual-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      color: #444;
+    }
+
+    .qual-list li::before {
+      content: '✓';
+      width: 24px; height: 24px;
+      background: var(--pink-lt);
+      color: var(--pink);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Tech badges */
+    .tech-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .badge-tech {
+      background: #f3f0ff;
+      color: var(--purple);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid #ede9fe;
+    }
+
+    /* ════════════════════════════════════════════════
+       CTA SECTION
+    ════════════════════════════════════════════════ */
+    .cta-section {
+      background: linear-gradient(135deg, #0f0e1a, #3b0764);
+      padding: 90px 40px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(233,30,140,0.2) 0%, transparent 70%);
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .cta-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .cta-section p {
+      color: rgba(255,255,255,0.65);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto 36px;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: var(--dark);
+      padding: 14px 38px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    .btn-white:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(0,0,0,0.35); }
+
+    /* ════════════════════════════════════════════════
+       FOOTER
+    ════════════════════════════════════════════════ */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.75);
+      padding: 60px 40px 30px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 40px;
+      max-width: 1100px;
+      margin: 0 auto 40px;
+    }
+
+    .footer-brand .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .footer-brand .logo span { color: var(--pink); }
+
+    .footer-brand p {
+      font-size: 0.87rem;
+      line-height: 1.7;
+      max-width: 280px;
+    }
+
+    .footer-col h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul { list-style: none; }
+
+    .footer-col ul li {
+      margin-bottom: 10px;
+      font-size: 0.87rem;
+    }
+
+    .footer-col ul li a {
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-col ul li a:hover { color: var(--pink); }
+
+    /* Contact items */
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.87rem;
+    }
+
+    .contact-icon {
+      width: 28px; height: 28px;
+      background: rgba(233,30,140,0.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      color: var(--pink);
+    }
+
+    .contact-text { color: rgba(255,255,255,0.65); line-height: 1.5; }
+
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .footer-bottom a { color: var(--pink); text-decoration: none; }
+
+    /* ════════════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 70px 20px 60px; }
+      .hero-stats { gap: 28px; }
+      .section { padding: 60px 20px; }
+      .about-grid,
+      .qual-grid     { grid-template-columns: 1fr; }
+      .footer-grid   { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .cta-section   { padding: 70px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════════════ -->
+  <nav>
+    <div class="nav-logo">Cognifyz<span>.</span></div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#benefits">Benefits</a></li>
+      <li><a href="#qualifications">Qualifications</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#apply" class="nav-cta">Apply Now</a></li>
+    </ul>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════
+       HERO
+  ════════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-badge">🚀 Now Accepting Applications — 2025 Batch</div>
+    <h1>Web Developer Internship<br/>Opportunities at <span>Cognifyz Technologies</span></h1>
+    <p>Kickstart your career with hands-on experience, expert mentorship, and real-world projects that matter.</p>
+    <div class="hero-actions">
+      <a href="#apply" class="btn-primary">Apply Now →</a>
+      <a href="#about"  class="btn-secondary">Learn More</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Month Duration</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Project Based</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">1:1</div>
+        <div class="stat-label">Mentorship</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Career Support</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       ABOUT / INTRODUCTION
+  ════════════════════════════════════════════════ -->
+  <section class="section" id="about">
+    <div class="about-grid">
+      <div class="about-text">
+        <div class="tag">About the Program</div>
+        <h3>Build Real Skills.<br/>Launch Your Career.</h3>
+        <p>The Cognifyz Technologies Web Developer Internship is a structured, hands-on program designed for students and fresh graduates who are passionate about web development and emerging technologies.</p>
+        <p>You will work alongside experienced engineers on live projects, gaining practical exposure to the full development lifecycle — from ideation and design to deployment and maintenance.</p>
+        <div class="duration-pill">
+          📅 &nbsp; Duration: 3 Months &nbsp;|&nbsp; Remote / Hybrid
+        </div>
+      </div>
+      <div class="about-card">
+        <h4>What You'll Work On</h4>
+        <ul>
+          <li><span class="icon">✦</span>Develop and deploy production-grade web applications</li>
+          <li><span class="icon">✦</span>Collaborate in Agile teams using Git and CI/CD pipelines</li>
+          <li><span class="icon">✦</span>Build responsive UIs with modern frontend frameworks</li>
+          <li><span class="icon">✦</span>Integrate REST APIs and manage databases</li>
+          <li><span class="icon">✦</span>Participate in code reviews and sprint planning</li>
+          <li><span class="icon">✦</span>Receive a completion certificate and LOR</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       BENEFITS / HIGHLIGHTS
+  ════════════════════════════════════════════════ -->
+  <div class="bg-light" id="benefits">
+    <div class="section">
+      <div class="section-header">
+        <div class="tag">Why Join Us</div>
+        <h2>Internship Highlights</h2>
+        <p>Everything you need to accelerate your growth as a web developer</p>
+      </div>
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <span class="benefit-icon">🧑‍💻</span>
+          <h3>Real-World Experience</h3>
+          <p>Work on actual client projects, not toy exercises. Build a portfolio that impresses employers with production-quality code.</p>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">🎓</span>
+          <h3>Expert Mentorship</h3>
+          <p>Get 1:1 guidance from senior engineers with 5–10+ years of industry experience across web, data, and AI domains.</p>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">📜</span>
+          <h3>Certificate & LOR</h3>
+          <p>Receive an official completion certificate and a personalised Letter of Recommendation upon successful completion.</p>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">🤝</span>
+          <h3>Industry Networking</h3>
+          <p>Connect with professionals, alumni, and hiring managers through exclusive networking sessions and events.</p>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">💡</span>
+          <h3>Skill Development</h3>
+          <p>Weekly workshops, tech talks, and hands-on labs covering the latest tools in web development and DevOps.</p>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">🚀</span>
+          <h3>Placement Support</h3>
+          <p>Resume reviews, mock interviews, and direct referrals to our partner companies upon program completion.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       QUALIFICATIONS
+  ════════════════════════════════════════════════ -->
+  <section class="section" id="qualifications">
+    <div class="section-header">
+      <div class="tag">Who Should Apply</div>
+      <h2>Desired Skills & Qualifications</h2>
+      <p>You don't need to be an expert — curiosity and commitment matter most</p>
+    </div>
+    <div class="qual-grid">
+      <div class="qual-col">
+        <h3>Required Skills</h3>
+        <ul class="qual-list">
+          <li>Proficiency in HTML5, CSS3, and JavaScript (ES6+)</li>
+          <li>Basic understanding of responsive web design</li>
+          <li>Familiarity with Git version control</li>
+          <li>Ability to write clean, readable code</li>
+          <li>Problem-solving and logical thinking</li>
+          <li>Good communication and teamwork skills</li>
+        </ul>
+      </div>
+      <div class="qual-col">
+        <h3>Technologies We Use</h3>
+        <p style="color:#888; font-size:0.88rem; margin-bottom:16px;">Preferred but not mandatory — we'll train you on the job</p>
+        <div class="tech-badges">
+          <span class="badge-tech">React.js</span>
+          <span class="badge-tech">Node.js</span>
+          <span class="badge-tech">Python</span>
+          <span class="badge-tech">MongoDB</span>
+          <span class="badge-tech">MySQL</span>
+          <span class="badge-tech">REST APIs</span>
+          <span class="badge-tech">Tailwind CSS</span>
+          <span class="badge-tech">Docker</span>
+          <span class="badge-tech">GitHub Actions</span>
+          <span class="badge-tech">Figma</span>
+        </div>
+        <div style="margin-top:24px;">
+          <h3>Eligibility</h3>
+          <ul class="qual-list" style="margin-top:14px;">
+            <li>Pursuing B.Tech / MCA / BCA or equivalent</li>
+            <li>2nd year and above (2025 / 2026 batch)</li>
+            <li>Minimum 60% academic record preferred</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       CTA SECTION
+  ════════════════════════════════════════════════ -->
+  <section class="cta-section" id="apply">
+    <div class="tag" style="background:rgba(233,30,140,0.2); color:#f472b6; border:1px solid rgba(233,30,140,0.4);">Limited Seats Available</div>
+    <h2>Ready to Start Your<br/>Developer Journey?</h2>
+    <p>Applications close soon. Don't miss your chance to join the next batch of Cognifyz interns.</p>
+    <div class="cta-buttons">
+      <a href="mailto:internships@cognifyz.com" class="btn-primary">Apply Now →</a>
+      <a href="#about" class="btn-white">Learn More</a>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════ -->
+  <footer id="contact">
+    <div class="footer-grid">
+
+      <div class="footer-brand">
+        <div class="logo">Cognifyz<span>.</span></div>
+        <p>Where Data Meets Intelligence. We build smart solutions and nurture the next generation of tech talent through our internship programs.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#about">About the Program</a></li>
+          <li><a href="#benefits">Benefits</a></li>
+          <li><a href="#qualifications">Qualifications</a></li>
+          <li><a href="#apply">Apply Now</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact Us</h4>
+        <div class="contact-item">
+          <div class="contact-icon">✉</div>
+          <div class="contact-text">internships@cognifyz.com<br/>support@cognifyz.com</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div class="contact-text">+91 98765 43210<br/>Mon – Fri, 9AM – 6PM IST</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div class="contact-text">Cognifyz Technologies Pvt. Ltd.<br/>Bengaluru, Karnataka, India</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2025 Cognifyz Technologies Pvt. Ltd. All rights reserved.</span>
+      <span><a href="#">Privacy Policy</a> · <a href="#">Terms of Use</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

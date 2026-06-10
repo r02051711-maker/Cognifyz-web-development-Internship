@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JS Task Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #f093fb 40%, #f5576c 70%, #fda085 100%);
+      padding: 50px 20px;
+      overflow-x: hidden;
+    }
+
+    /* Floating blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      pointer-events: none;
+      animation: float 8s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    .blob1 { width:380px; height:380px; background:#a18cd1; top:-80px; left:-80px; animation-delay:0s; }
+    .blob2 { width:300px; height:300px; background:#fbc2eb; bottom:-60px; right:-60px; animation-delay:3s; }
+    .blob3 { width:220px; height:220px; background:#84fab0; top:40%; left:60%; animation-delay:1.5s; }
+
+    @keyframes float {
+      from { transform: translateY(0) scale(1); }
+      to   { transform: translateY(30px) scale(1.06); }
+    }
+
+    /* Page header */
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+      position: relative;
+      z-index: 1;
+    }
+    .header h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      margin-bottom: 8px;
+    }
+    .header p {
+      color: rgba(255,255,255,0.75);
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 26px;
+      max-width: 1040px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Glass card */
+    .card {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 24px;
+      padding: 36px 30px;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.18);
+    }
+
+    .card-num {
+      display: inline-block;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .num1 { background: linear-gradient(135deg,#667eea,#764ba2); }
+    .num2 { background: linear-gradient(135deg,#f093fb,#f5576c); }
+    .num3 { background: linear-gradient(135deg,#43e97b,#38f9d7); }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .card .desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    /* ════ CARD 1 — COLOR BUTTON ════ */
+    .color-wrap { display:flex; flex-direction:column; align-items:center; gap:18px; }
+
+    .big-circle {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: #667eea;
+      box-shadow: 0 0 0 8px rgba(255,255,255,0.2), 0 8px 30px rgba(0,0,0,0.2);
+      transition: background 0.5s, box-shadow 0.5s;
+    }
+
+    #colorBtn {
+      padding: 13px 36px;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+      color: #667eea;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      transition: transform 0.15s, box-shadow 0.15s, color 0.4s;
+    }
+    #colorBtn:hover  { box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    #colorBtn:active { transform: scale(0.94); }
+    #colorLabel {
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      letter-spacing: 1px;
+    }
+
+    /* ════ CARD 2 — GREETING ════ */
+    .greeting-wrap { text-align:center; }
+
+    .time-ring {
+      position: relative;
+      width: 120px; height: 120px;
+      margin: 0 auto 18px;
+    }
+    .time-ring svg {
+      position: absolute; top:0; left:0;
+      animation: spin 10s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .time-inner {
+      position: absolute;
+      inset: 12px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+    #clockFace {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+    #ampm { font-size: 10px; color: rgba(255,255,255,0.7); margin-top:3px; }
+
+    #greetText {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    #alertBtn {
+      padding: 12px 30px;
+      border: 2px solid rgba(255,255,255,0.6);
+      border-radius: 50px;
+      background: transparent;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #alertBtn:hover { background: rgba(255,255,255,0.2); }
+
+    /* ════ CARD 3 — CALCULATOR ════ */
+    .calc-wrap { display:flex; flex-direction:column; gap:16px; padding: 4px 0; }
+
+    .inputs-row { display:flex; align-items:center; gap:12px; }
+
+    .num-input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 12px;
+      border: none;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: background 0.2s;
+    }
+    .num-input::placeholder { color: rgba(255,255,255,0.5); }
+    .num-input:focus { background: rgba(255,255,255,0.35); }
+    .num-input::-webkit-outer-spin-button,
+    .num-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .op { font-size: 1.6rem; font-weight: 800; color: #fff; }
+
+    #addBtn {
+      padding: 14px 12px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg,#43e97b,#38f9d7);
+      color: #1a5c3a;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(67,233,123,0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    #addBtn:hover  { box-shadow: 0 8px 28px rgba(67,233,123,0.5); }
+    #addBtn:active { transform: scale(0.96); }
+
+    #calcResult {
+      text-align: center;
+      padding: 14px 12px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 14px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      min-height: 62px;
+      transition: all 0.3s;
+    }
+    #calcResult.err {
+      background: rgba(255,80,80,0.25);
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>JS Task Board 🎮</h1>
+    <P>Fun javascript tasks for tinker it..</P>
+  </div>
+
+  <div class="grid">
+
+    <!-- ① Color Button -->
+    <div class="card">
+      <div class="card-num num1">01</div>
+      <h2>Magic Color Button</h2>
+      <p class="desc">Press the button and watch the circle burst into a new color every click!</p>
+
+      <div class="color-wrap">
+        <div class="big-circle" id="bigCircle"></div>
+        <button id="colorBtn" onclick="changeColor()">✨ Change Color</button>
+        <span id="colorLabel">Color: Indigo</span>
+      </div>
+    </div>
+
+    <!-- ② Greeting Alert -->
+    <div class="card">
+      <div class="card-num num2">02</div>
+      <h2>Live Time Greeting</h2>
+      <p class="desc">Watch the real-time clock and get a greeting based on the hour of the day.</p>
+
+      <div class="greeting-wrap">
+        <div class="time-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="none"
+              stroke="rgba(255,255,255,0.3)" stroke-width="4"
+              stroke-dasharray="12 8" stroke-linecap="round"/>
+          </svg>
+          <div class="time-inner">
+            <div id="clockFace">--:--</div>
+            <div id="ampm">--</div>
+          </div>
+        </div>
+        <div id="greetText">Loading...</div>
+        <button id="alertBtn" onclick="triggerAlert()">🔔 Show Greeting Alert</button>
+      </div>
+    </div>
+
+    <!-- ③ Calculator -->
+    <div class="card">
+      <div class="card-num num3">03</div>
+      <h2>Quick Add Calculator</h2>
+      <p class="desc">Type two numbers and hit the button — JavaScript adds them up instantly!</p>
+
+      <div class="calc-wrap">
+        <div class="inputs-row">
+          <input class="num-input" type="number" id="n1" placeholder="12"/>
+          <span class="op">+</span>
+          <input class="num-input" type="number" id="n2" placeholder="8"/>
+        </div>
+        <button id="addBtn" onclick="doCalc()">➕ Add Numbers</button>
+        <div id="calcResult">—</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ══ 01 · Color Button ══ */
+    const colors = [
+      { name:"Indigo",   bg:"#667eea", text:"#667eea" },
+      { name:"Coral",    bg:"#f5576c", text:"#f5576c" },
+      { name:"Amber",    bg:"#f7971e", text:"#f7971e" },
+      { name:"Emerald",  bg:"#43e97b", text:"#43e97b" },
+      { name:"Sky",      bg:"#38f9d7", text:"#38f9d7" },
+      { name:"Rose",     bg:"#f093fb", text:"#f093fb" },
+    ];
+    let ci = 0;
+
+    function changeColor() {
+      ci = (ci + 1) % colors.length;
+      const c = colors[ci];
+      document.getElementById('bigCircle').style.background = c.bg;
+      document.getElementById('bigCircle').style.boxShadow =
+        `0 0 0 8px rgba(255,255,255,0.2), 0 8px 30px ${c.bg}88`;
+      document.getElementById('colorBtn').style.color = c.text;
+      document.getElementById('colorLabel').textContent = `Color: ${c.name}`;
+    }
+
+    /* ══ 02 · Live Clock & Greeting ══ */
+    function greeting(h) {
+      if (h >= 5  && h < 12) return "🌅 Good Morning!";
+      if (h >= 12 && h < 17) return "☀️ Good Afternoon!";
+      if (h >= 17 && h < 21) return "🌆 Good Evening!";
+      return "🌙 Good Night!";
+    }
+
+    function tick() {
+      const now  = new Date();
+      let   h    = now.getHours();
+      const m    = String(now.getMinutes()).padStart(2,'0');
+      const s    = String(now.getSeconds()).padStart(2,'0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      document.getElementById('clockFace').textContent = `${String(h).padStart(2,'0')}:${m}`;
+      document.getElementById('ampm').textContent      = ampm;
+      document.getElementById('greetText').textContent = greeting(now.getHours());
+    }
+
+    function triggerAlert() {
+      alert(greeting(new Date().getHours()) + "\nWishing you a wonderful day! 🌈");
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+    /* ══ 03 · Calculator ══ */
+    function doCalc() {
+      const a   = parseFloat(document.getElementById('n1').value);
+      const b   = parseFloat(document.getElementById('n2').value);
+      const box = document.getElementById('calcResult');
+
+      if (isNaN(a) || isNaN(b)) {
+        box.className = 'err';
+        box.textContent = '⚠️ Enter both numbers!';
+        return;
+      }
+      box.className = '';
+      box.textContent = `${a} + ${b} = ${a + b}`;
+    }
+  </script>
+</body>
+</html>

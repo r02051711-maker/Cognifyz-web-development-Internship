@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Responsive Card Design</title>
+  <style>
+    /* ── RESET & BASE ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      padding: 30px 20px;
+      color: #1a1a2e;
+    }
+
+    /* ── HEADER ───────────────────────────────────── */
+    .page-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      letter-spacing: 1px;
+    }
+
+    .page-header p {
+      color: #555;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* ── SEARCH & FILTER BAR ─────────────────────── */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .controls input {
+      padding: 10px 16px;
+      border: 1.5px solid #ccc;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      width: 260px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .controls input:focus {
+      border-color: #b11c8c;
+    }
+
+    .controls select {
+      padding: 10px 16px;
+      border: 1.5px solid #ccc;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+      background: #fff;
+      transition: border-color 0.3s;
+    }
+
+    .controls select:focus {
+      border-color: #b11c8c;
+    }
+
+    /* ── CARD GRID (RESPONSIVE) ───────────────────── */
+    /*  FIX: was `repeat(3, 200px)` — now truly responsive */
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ── CARD ─────────────────────────────────────── */
+    /*  FIX: removed duplicate .card rule and rgba(0,0,0,0,1) → rgba(0,0,0,0.12) */
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 28px rgba(177, 28, 140, 0.18);
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 18px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-tag {
+      display: inline-block;
+      background: #f0d0eb;
+      color: #7a0f5e;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      width: fit-content;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: #555;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    /* ── VISIT BUTTON ─────────────────────────────── */
+    /*  FIX: was using margin-top only; now uses a proper button inside card-footer */
+    .card-footer {
+      padding: 0 20px 18px;
+    }
+
+    .visit-link {
+      display: inline-block;
+      padding: 9px 22px;
+      background: #b11c8c;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 25px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      transition: background 0.25s ease, transform 0.2s;
+    }
+
+    .visit-link:hover {
+      background: #8b1570;
+      transform: scale(1.04);
+    }
+
+    /* ── NO RESULTS ───────────────────────────────── */
+    .no-results {
+      display: none;
+      text-align: center;
+      color: #888;
+      font-size: 1rem;
+      padding: 40px 0;
+      grid-column: 1 / -1;
+    }
+
+    /* ── CARD COUNT ───────────────────────────────── */
+    .card-count {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #777;
+      margin-bottom: 14px;
+    }
+
+    /* ── MODAL OVERLAY ────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 90%;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+
+    .modal img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+    }
+
+    .modal-body h2 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: #1a1a2e;
+    }
+
+    .modal-body p {
+      font-size: 0.92rem;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-close {
+      padding: 9px 20px;
+      border: 1.5px solid #ccc;
+      background: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .btn-close:hover { background: #f0f0f0; }
+
+    /* ── RESPONSIVE BREAKPOINTS ───────────────────── */
+    @media (max-width: 600px) {
+      .page-header h1 { font-size: 1.4rem; }
+      .controls input { width: 100%; }
+      .container { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── PAGE HEADER ──────────────────────────────── -->
+  <div class="page-header">
+    <h1>🏔 Explore Destinations</h1>
+    <p>Discover the most beautiful travel spots across India</p>
+  </div>
+
+  <!-- ── SEARCH + FILTER CONTROLS (JavaScript) ──── -->
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="🔍 Search destinations..." oninput="filterCards()" />
+    <select id="categoryFilter" onchange="filterCards()">
+      <option value="all">All Categories</option>
+      <option value="hill station">Hill Station</option>
+      <option value="beach">Beach</option>
+      <option value="heritage">Heritage</option>
+    </select>
+  </div>
+
+  <!-- ── CARD COUNT ─────────────────────────────── -->
+  <p class="card-count" id="cardCount"></p>
+
+  <!-- ── CARD GRID ──────────────────────────────── -->
+  <!--  FIX: All 5 cards now inside ONE .container — no broken left/right wrappers -->
+  <div class="container" id="cardContainer">
+
+    <div class="card" data-category="hill station" data-title="Munnar" onclick="openModal(this)">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5ktsg878A9hr4mAn1lN2mzwVO9inU2NnFqQ&s" " alt="Munnar" />
+      <div class="card-body">
+        <span class="card-tag">Hill Station</span>
+        <h2>Munnar</h2>
+        <p>Famous for tea estates, greenery, winding roads, and blanket of mist. Located in Idukki district of Kerala at 1600 metres above sea level in the Western Ghats.</p>
+      </div>
+      <div class="card-footer">
+        <a href="#" class="visit-link" onclick="event.stopPropagation()">Visit</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="beach" data-title="Goa Beach" onclick="openModal(this)">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZBDjk89wqLMxr8I1HyRnywNrDQkJ6e_dXBw&s" " alt="Goa Beach" />
+      <div class="card-body">
+        <span class="card-tag">Beach</span>
+        <h2>Goa Beach</h2>
+        <p>Famous for its pristine beaches, vibrant nightlife, Portuguese-influenced architecture, and water sports. A tropical paradise on India's western coast.</p>
+      </div>
+      <div class="card-footer">
+        <a href="#" class="visit-link" onclick="event.stopPropagation()">Visit</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="heritage" data-title="Hampi" onclick="openModal(this)">
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxMTEhUSEhMWFhUWFRgYFxcYGBUVGBcYFRUWFxcVGBYYHSggGBolHhcVITEhJSkrLi4uGB8zODMsNygtLisBCgoKDg0OGhAQGy0mHyUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLf/AABEIALcBEwMBIgACEQEDEQH/xAAbAAACAwEBAQAAAAAAAAAAAAADBAACBQYBB//EAEEQAAECBQIEBQIDBwICCwAAAAECEQADEiExBEEFIlFhEzJxgZEUobHB8AYjQlLR4fEVYoKiM0NTY3Jzg5KywtL/xAAaAQADAQEBAQAAAAAAAAAAAAABAgMABAUG/8QAJREAAgIBBAMAAgMBAAAAAAAAAAECEQMSITFBBBNRFGEFkaFC/9oADAMBAAIRAxEAPwDmlyoGZcOqvAFCETO5xF6IlMEMDMNYtUFRJScm8H0YYsPeAJlApd7weQoJZ4nLgrFb2ao06FCk2JwYUTwtSVZBTAJ84ZCsbRSbxBRDCwicIzXDKSlDsYRrqC2wMPyuNJ/i+Y5xSnipMVlhjLkjHPJHRL4ykYvAjxpJyDGGkxYphfx8aH98+jWWUquIBO1ATjEIJWRHilPDxw7iSz7fsBMUSSY9CjHsePHfFnmyRZMGQIAFRcLiqZJxHZTbwclIjOE2PTOg2TcBszYuqdaM0zYhmQLDoGlzoAudATA4FjKAUzDHgmmKR6EwLNoLCYYsUmPZcqGUyo1gcaEVogShDsyXC5lmAxkgAEeNDHhx6JUAbSLpRBEy4OERZKYyA0C8GJDgj2Krgi+TQ8KF50qNbwrQpPTHhxyWfQyjRmmXFFIg6xAyIqmTaBE2aKQamPfCg6kjaWwIiNBPCilLQykhXFnhEeGLNFTDakLpYNUeJmNF2gSxBtAaa3Cpm9YqowGPIZbE5WwtUVKopVHhVFFIm42WKo8Coq8eQVMVwCVR5VHgTHqZcZ5DLGe1R6FRdMmL/TwvuQ/oZExYSookEQWWuHWRMR4miDTmCp08OaRAUY1JekEHULoMdCGGIHMVHRLlywL5hZemScJPxDKRNxMNKCYKnTGN+Vw0HaGRoEwbJy2OaOnj1Om7R0S9IkQFaQMCNYE7MmTw98wZejSIbVMOAIEqWesaxqYodKmJDVMSHTJtbj8sNYiKz9I9xGp4Aggkdo+aqS3R9LqRzKuHuYsrhZaOg+kiDTROWeaKRhFnNHQHpEHDztHUfSPFk6KJvy5IdY4nJHh6ge0ejhhJYx1E2Q20Z2okve4Igx8uTD6YmDqOGLSWZ+8KGQekdIJvWPDKQrIYxePlNciPx10c2JcAmS46ZehTsYRn6NorHyUxZeO6MLwTFFS4050kjAhSYgmOiOSzmlioUpjymCqRHgEVUyLgCpj0Ig1MWCIOugepAkpgyExcS4u8H2GWIa00oGHPpBGMqYQbRp6biQKWVmOfIpco6sco8M81MlCQ6rB4HO0JCawlRSQ4IBuL39IamqDpw96QWuSQwbf09YWVPWVzJazsLsthUXLDY2Ha3cuIXV2JllvSQogkM7iNbR6sDeMmU5FyS6ixIOHw5GIJRHTHN0yDw2rR02n1ss5A/GG06yXteOOSspOY0JXE0s33joi0zlyRaZvzNUPSBq1YjmJ/ECTaKjWERRUQlFs6XxgYqFA7xzx4iWhSZrldYLaFUGdNO1KBgwp9ejrHNL1R6wEz4W0PR1v1Se0SOWTqS0SHVE3dn1MmLIMVpj1IjzWlWyPTTd7sOlfaPWiIRFiDHJmjCtzpxOQvOmtCn+pEFiLQ5MR1jP1AGwjhcY/DrjY7L1yTkQUyUq2jH5k3EERq1jvHNOHw6Ijy+HpgP+niLafXHcQ2meDiINyXZVIQ+g7QrqNH2jaE0R6qWFCAsskwuP05ZenAyIQm6UA9o6ifpYzNRpxHXj8kWWJM53USRtC508ak7T3iI0xO0d8c6S5OSWC3wZKZUEKGjRVpSNoqNNDrOmJ6GhNEVmI6Q6ZPaPDKG0MsqF9RlKTAFqaHpstoHJkVKFnD3A3AuY6I5DnlCjV0UpVKX8xSCC5HmuCA7KyO8ZkueDOU6gHlJIcZObP3JjVTKNKlJQGCqgSkM7ksWY7bpxGVPllOpQChKXk+V0gW/wDEzYPcQ1EG3Z7KpHiALBZTiwHm2w/vC83Ud/aHJaz9QocpCkJIDpNgw3UOv3jH1KWmKGb/AI+hP4xoxQdTQVU4mCIVAEq7QRMyOhOiLVhhLiF4F4pieJD6kJpPVKgKzF3iwkPCPIkMsbfAoqK0xoDSd4hlJG4hPauh1hfYoiWWjyNBDNEiqm6JPHGz6WiCiXGcvXywWrD9L3s9uvtFP9VR/OntkP6dY55ThIrCE4msktBBPEZCeIyz/wBYm/eIuYnNYY4NQibiu0VTf02FpcQqdD3jKPGUp8tSmYmnAHVzn2gul/amUqwTMOf4QwpZ3L9xHHlwqW6Z0Y8rW1DkzQsHe0ZfjSaygzAkgPzcoPoTmENXx1U6cQkjwx5AeUqIasN/Fb8YwddpVlcyfOCUMnykgEqSgJYkFkhw+WLRGHhp8yLvyZJWkdyFywaTMS7Pna2DvkfMHlSgboII7F4+cpRNSkqWlalBISlJAWljbmD2uQA38sH4RrJsgiaQtCySCS5QthypUEGwYEC1r9HAn/G7bS3DH+Qd7o+hFKhFkPCvDuPSpgHiDwzZyfKHLXe6b26XF7xteCnqPmOGXiZV0di8qDXIsz5hDW6QM4jb+nHrAZ2nibwZI7tBhmi3scqrRmCoktG6vSiFp2lgOUuyy0vgzjpwbxRMgbxoI0sUmaeBrYdKYr4CSGtA1cPRgx7qdCWsYGjTq3cwym1wzOC+Cs/ggIsYzJWiUhRCuvQkMx/tG8NOvZ4Sm6Q+KCoTKRS9jY57b/hHp+BOc5O3aR53nRjCKpbsDrtI0otX5FBQIUl2lqYOAzVEFy1vd8+eKtRKYqvIXeou5wwBsLgGNHVSksgvYSl1JJU5UEgpJPYPuM4LRnyykTtPyeaWsdCfKQ17ZMeqeUD4ppWmyVKEw2AKuZRYuDa7G4t3aEuISyFAsoXUOYEGyiwuLtj2jS4vpSJAMtBrJJJ5iFD1FyLD4hdaagCrKiAH9wAMkWYe0B8BXJmM8WTKMa8vhpO0MI4e2REH5COn8dmImQTBhoDG2EJTtHsyaO0Tfky6KLx49nPzNCsXaKeCvoY3JuoSIWmatMFZ5PoDwRXZmKlKw0BVJIjSM8GF598RSOViSxIVSLZiQxLllvKfiJF1kOV49x2WOYOCKQSHJIW7tTc5ttvBZulCzY+tgbdHP+Y5uZxMilLlhjsGa3xDMjiZJ3ZsDr6GOduXImxvfTFyARZsqALt2GMHeD+MsKIQxIu2aXDDfo9yBmOT1M8qIJDWNiS+GL+w/CM/6taTUFFJv332hacjXR3mpXMuSKuRqGASzeZyRdxh984hDUrmKQkJShIKiyUC5Uq7ttizdTGNK4kpQAUo2ue5xjp6wkeLzJZZKmLZy3277w8IrgzyHW6Gbys9KRzrWFXZPK7sSkCoY6XwwXTrgFhJrJBsogqUeZ3BNiC2bu4jl0cTmlYLlmID3HNnlbFgWh9XFlVs6FMKRys7crkNewSb7xTSZZa4NnUa1Fw7kBwl3CipSlp5gSGAUw3s2Mjkzpapikqu4sQSxw7OAWtknrC2oLJFXhA0mxQQFBTgny02GPxh/UcNISsilPKAS5SxZyQCLXYYDiCqGUnJgpVKabOQTXcKASU3za9ObCxjRXqpZcy5iQATShiAQip7kF35WtvtiM3UpMm7JOV+e7VEJCQbmw7Y7QkrXrqcJpSSSklmYi1ieXH2EJONoZzceDeP7UKlU+FMKKlXuCAWwQoEPfMaem47M8ShMwKdhc1VWBMzdrEdN8FjHBanZ2LbMwJO/Ydo8l8VmAqCCQcuBixBZxY3PzEHjtCrLJOz6Z/q8xLjzEDBGztVytk/q0BVx6bflCWBJqSQzZB2Abd9mjhDxydKQEoJD+GsqpyUl2qP8PMA23aHtT+0viJUiUixNRqIuosaSL1Jsm1ndj3H40Kto6fy2+zsE/tEQPMk5Y0kA2LMX9N3vBDxZ1JBPnFQZNmpCg7+V8X3PtHHJ4kgJMtCAL1t5UlZIFR2VYDvftADx7mrEslaFAAHkFKVBTBhZNjgHLnuI+PilwjPypR7O2l6iYuwLYsAKu4uGs6YWRr1AHmW9QSAaHKizJBAa4Uk/wCDHHK/aqaZgKpSiHJZBJxcDAdrdLNANZxhRV4iROQtQAFT0uDdQfGbZuVQ68WK/wCV/SBPzO03/bO9K5jULJKTaoAE9NrG4O4jPRoWYqQtTJSDZ+YU/wC7YQnwietejlrWoEmYbk3P74PYtcubvGlp5KllDlgZqrEgvyKDHrgXb2i0McYLb/BJZHkab/0tO0p8WaEp/d+CQkMPO6nJALhwRm1ozPoEhelUkEClT+Vy6UswB5g94b05mGZqEnwwiWmygE1XHM5G4YgWGI84ig+LpL+dSvbke326w9oVxfwrq9AgSlGmZ5ySWsAVF7hVrfntGZJTKMk1uVhPMWKruoPUXfzJ+Y3JeiKpUw1UkLm4YPStbP7vGVoyVhaVXpWmxLuFS3LA91feCqZmmh+RqmloAIPKLnNoXncQUMgMd4yfrEyq6iQmumkAFzQlTNtZZwRjtFJvFruyW6MCwB3bft3jjlhjFnQvJpbjM/VrL8qik4LFvYxBpZiixS3qf6QhL41Mey98m7EhsjEG1nFTLVZaVOkXB5X60g36uLekFV0iT8iTH5ejSkgqvcbKI+Bnb7x5RUrylIALABIcXvnOIx5X7RKZmS72Icer9Xb7wabxs2FKaezj+8MtuRXkvs0/D5QwDDJdLk2yGt/eByUMSQnGQAf7xhf62oG7EPYNYXw+/piG08fCgeUBgfQZvjqcRnS4QFNPlmmdQj+clrYUcWOBEjkpy1KUVFRc9VEfZ7RIfYX2sunhi3flfqCDBhw2bhwT2qf4AtGv9VJ/gnTCQ25zgMDkPtBDqpblKgpTEggoCmJqwWY4GzXPaH0sTQjBTp1+VaVAdkmr2dn/AFmFJujoPMSM7A3uMveOqlcQQnCZjXYUm/b+X/PrA5/EkNaSTjzXJ+WOPxhkv0FwX05sSnYCYQGvyA99lZip0BKgkO3XFu2Y318XYf8AQpyegt0dm94a+pkFlKGmCmu05JI7YOP08GqF0J9meOAhPkSqYnlIdaUK74Chf8vaNvhegRKnVJSEFSSkGa6keYWNIIqPsM4i2g1enqUhVCAAGXUF82wYi3xfvHqUzSXloQtPVJI2u4V6+mMQdVcjqC6HJ3EiokkSyaCkImSiEIAJYhDu78uYzV8P5QfFl5SQnsSm1TuRb7kd4dkSlKWFEqlXAc8zgi6gKlJAGPd9rX1vCCEqWiaklJBFaUgkoUoJLs+Lgd/SFclew9OtzF14/fyklkOkBwoqA8zFQOPTvDP7PaYq8RCplkkBI5zYFjyhOC/cOIrr/G+oSFpQCaXWgWaguSLg27DMLyNCsXRqAmoXJlUnf9bYEEC2EOOo/eLStYd1dWSkEBLfzWcxlJ1FRSADSVfzJBswPYGxzbEdgOHzlF/q0lIBJBISG3yBDEnRrLDx0gE3IU7O+9XrtG0oRwb4MXhnENQR4aKKmZwkSwoKNmIYE3Oe8aGo0ivClSZklJ8OolQVYBqUgeEsKU1mzk4iajhaAohSpqgz1JYYa5UAe8KzuDLWtXhqBSCAmtSkKuAGdgDf7ERXVtQNFcmRrNCuslAFHKxfwz/CHpW5+XNt46TTDT0pK5dJpIJCpfTe4SMsGF8+qK/2ZXLlvM8JBJbmUkjGQQTe7s2IDpuDp3mpb/YgqwH2H6aJtfUNC4u0bH+oabwzK8ZSXfCpflayb1b3cEO3SFZKkeFTMmny8pTKXMYsC6VrLs4dmIiSeFywSQVLU+VVAUh6mwygzN6w5L0OmGnlqnJXQualFAUl3qJ5jS6UWLkKsAO0PbZtKDcOkpVIl0KUoFbVUyxfxGpY5FjdhZ7R7SGKnUhhUHpT1AHLvZz7Ql/qunTLAklYp50pUEgPUQQ4DvclukJazjIXInIUE1kIpYC7TEkpcYYB/cxFrcomkjTliQl1pWpKppSZhUF81IIwU2N9usI6hSTPlBC0lq1HzEgBOQAbWH2gf7P6VCJaxM1MsmYlOV3lkM4dTg5L22g3EtMVrq05lWBBAnIBazXfJ5nhtK6BqdcDk5K0ypnMAf3rJpmXpJcku2VDOXjkdPOmGs2ezliLN69hHczNDVLUjx5bqCr1zLVGo8lN8AZvHMo4Jc87h8gu7DIpVYb3hUmgyVgNdoFJS8xQBKnTcXZOXezd+ogcnhU1SKkpKg7A1JZwSCLEE7/EaWs4UVoUEoU4QAhi/OPMpQI8h6dg0D4bw1csnxA4P8IFwfV2zeC0nyScLfBmr4VPc/uT0PlTv2V2g+l0E9MtSDJWWVbkqIcX5hcC2I15urSLeBO9bpFuyXPwIUncRAuiTOc/+Zlja5YRlFMzjQpK0E2nmkzSSS37ubZk78rP3hWbImAF5U12JH7tTC5DG2bfEGVxuc/KKD1qU/w3rvC07VT3CypfYgKDv3Ln4Mb1xF2KK0iy5oUAAMgi2+cxRCAlLtfqSw3YsPaNmVrUrR+8CgQACVVU2BSz3AybR6spKE1mWQClk1KWnFILHbmw+YyhHg1fDn1KBuRf1iR1HDeES1ykrmJkoUoOUtMtc/8AeRIb0/sS2cZ9UosDOUR6kP8AjFZk47LWcdn6w2dKUByh3xcWZ9gOxg+n4cVJ8QANUAAXsQej4h7QNLMck9Cf/dFgC7N9z9rxqSNIVrLhI6KYqxYMC7H+kefSMdizXI7dLRrQdDMzwwNhbP6e0ES2yUv3Dv8AaNRWkTZn6M6mvmz7xYSEtcP7xtRtBlSNYoKexYvSAdsFxuNjHQJ101QXUtYNB/iL/Jdy3Ye0V0enQPDLJ84ck3ZxHS8Y4bKTplrSkBQCaVAAMFKSDjLjq8I5q6KRg0rOK03E1pU4WsscPU92vZvtC69dNJN1e9T/AIxpy9E4Kt3zYH5i5Ry+Yvfc+7HaGtCU/pj/AFsw5ClD1X2yXgZ1Uw3D+wf8XjYUOVj1y9/mBTaaQI1m0v6Z0rVz0kEBRD1NSwJFnYDMdRwrXMkrmVIUSAEMoWa6iSN74/OMtEipKUBIZydu9vvGxqeCT5tCkpCilCWYkEBrNUA3zCOaboaCa4C6niwc2Yszhi9vbqPtGd9SvCdQ3/ptj/jVAjoJ7l0KNP8AKurZv4VG/wCf3FPkLDuiZ6lAsL9UwaGbZp6biOrC01apK0vcLKzY2NIKWt6iNGbrZmETApRLBmAD+inJ7C8c1IVUQAXcsOUE9cIKexeLyZrKBLEAvd02yxN3g2zWbczhuruShQSQWEtIWTfBFQYG/wAYgOn0Kwtp6VSpbecy6CRsO5YkkOcbw/pf20mA1LlIJsSXU5u5pxuT7/MOcT4l9bISqUkS2qdwV3O3KS7MDvk2vGbGST4EdHwKUth4oFQJcgkbsSEt1Mea7gMpFvqEW3EpbZLC6yTntCCOGzgFKBCmLABU5Nz2IDZO3SBz5CyHDEj+ElBVkAMVPfO4/CNqTBTXRbUcNQhRQqY9gXSgHu4NW79Wj1fDpTBptTnylNNzl7nrsOsJaqROqsFLtcpS46AbHECmBYYFKx1qQsfF4BrXw1JHDVIUlQIpNwlKiQoBirp83zF1aaYJhHhJoYy6Ukp5DgAW5mYPuIx9Pr2N12ALFyAOtySxYe8GnapRLVnZlFWc3umM0ZNI1ZmnnJ8QlCUAp/7Tw6AEm6bEh7Pcno0LDWAVkrFRTala10OCCQJllg98bNC81ZUhdUxV04LEmwx8AXjDGmmNyyye6iT/AEHtApGc6NxXGpQJczSWDBKkX6mqh/xxBZf7SPyeDZrFaiMXvgGMXR6SYSQpkgpt5UXceneGZOhKS4KSWI8wObOwu0NSF1yZ5xDiylF0qCTvQCHf0AD+8JJ1qgUrClFV7k42uLvbvGjoODzFqpHhpLDzrzs4SAT3iazhJQspWoDqyVU9th6xtkrFepmPrNeqYXclwAQ5A9G3Hv8AhFJCFZJCQHsRnsR0xHQ6fToshKa1bkJJ7Bxhtr9IOvhk1AqCU2/lCB+AEBTTWwNN7mLLkymDpST6N9okbP1S+k39e8eRBqX7G0inEJhpAKg7n8+nqIJpD+682FemA7RjrVUbAvktgQWQFJBuQHNuvftFm0gLIaHDVivbBzj/ADC+t1ASsp/CK6CYyv8Ade0TVEXJVfAPp94GtIzdosFv2HUwcFBlVBRK3Apswv8AeMsTwaUMVbBtvSG5WnLsEkJZ2Dvk794Dk0DUNyp6WSkg1Bbk9nG8bvENQlWmmISpyKD/AM6N45ealdRFBD2ADqNtn2tDMmVNuyUpScgkqJ3z7RNt8jLJ0yoYJJKlP2L4/QgIJUDYv+XfpGlJ0RAflV+sYzBhISCLB/fFyX9gIzz/AAVmTMklIIUSTbALXDs++YukJQWUzkbio36CHykXYDBJN2yCTf0EUJJIAFWXI2bbt7dYX2Ng3RNKla0igKFizsCQC1gMbfEdho9YES0Ob0pqsb8ow7dPWOZlLUUs9Ia7lhcWtk42Iisjj5dgCUBgymunDhRwamO0SuVugxm4nTy+Ly0lyuyskkKAfZxt6wWVJAVVQmktzUNvnveOcPB56FkeEFIa5IWpOx5aFAkObuNi0NSeIzkjw6EpNRwtilIDh5cwPfPmEdCi+zpjN1uacrQhajlQJJwpQy4ybQnruES62KEgb8qB/wDG+CMwPWcSmoKU1EpIFTlSXa9gVMxvFVftXJS5GmAcbqWpx61feGS/ZnL6imv4KgEBJAszEqDOo9VWuekOcP0QlSyixBKSzhXMps2uBj+0aidaoprUNPLcAhLGdM6tSF0gt3EMz1qUgWlgZFYqI9ZaUhI9CTDOL7YVXSE9BwRxzGVhrkE73cJAf+piq9KmXZU2WLXZWAHwkF/YDaFpK5UhalTNSo1XZSqEBVyqlNVnPtGTNnS1rP04SpLWIpVcC4FR92grSwSbQ7O1umQtQE6WVB7hEzfL9T7mFpErx7oUkAAgGlgb2AcH8du8AWtaU0jTqmkTKv8AoipIBU5ckA94txL9pilkIlNMZyC9s2oAB2+8CS32Qqle7ewTU8HnBqZgVa4LpA9MuO8Jq4ZNA5vBSGd6wP8A64/pGbVqZ6h4lYRubAD/AIP7QPUzsIkupuUlbpDANZ987NA9d8k5OL33NHV6MIS4mS3AcsoFmzln9oJw/T5XMmBMvZTZ9BmOdVMmFwoobfv1v6doamqmzLIGLOo2A6JAt+Ub1xbEtNj60yyuyplLf7Q972IUwgiZkhNwlyN1BRD9bARmSdJMCQkqfckuzn3vaDp0d3USbW/h92yIfSlwMnsaE/i5IYoQxF/3b+r2PQ5iquMGkgrIfFKQ7DZ3hDVSAEHmBLKYOfazxl6WS/mUQ3Yq/XzBcq5A5NMekzVFR8JRJPMXZG/UljmGJs2YpIG7OcHPort3gUpATUUlaiQQXASA/uYB9Wrex6Y/GJpx5BdHigp8/r2ESBeOn9ExIpYL/ZuS1pT5UoF25ZaB+UearUBQBUkK9Qn+kLJmlrdc/lHk0KUb3xs4HSMxhylJSqlCRylzSkF2szDOIy9PwdbupK1Bi3KrPdocZbb+hsIrLkF7n7j+sI02GkVlpEsU0U05JF36uz7xZGtFyE2AuWwAWv8Ah7wSbLSskGYEgdaj2/hDfeCjgstfMJ9SrMEy1ewGHiDj9Fp9FpGsQoOFjBK7KsAPgYMHRPSsEBQLi2Xx8CLyeCLSnkKQ7eZcpL5vQVPgnMFn8Pmi6fDcAsa0qLejttiJNXwgbiK183hkgG2bsY8RLD3Jdj6Adceg94YRp5pULJF3uoE4O4GcYaPFoWKiooc2YVEHJfHcWgrHJ8I24IpB5f4Am+B0a3594tLIPKAzlnBs77vaBTJZBPP6gC/TqOg3GGjQlS5SFBRWWBBblTU2AXCrFmLQywyZqYkrRFRrdyA9JsFHGGc3/CFdQFBICghJGwADOkAHsXBx09Y0JiZL2nLCjc3QoOclkoSX94JpUyX53UjqQwIIvZ3q7vvD6HF71RtO50HBllOmlKVMVUUJD1u5CXLCYaXPQ5imo40hKhLUULqIdKkKlqAUpiSLhR38sYc/i0lMr6cVKQBYJBUoMMV9YrxDhKXTMm6ikrSFISsFa0gAWWqoYJiivos5NKkL8P09a/GnckszKDSaQKQwACE2DlIsOsdYtOmTKRYFB8rhyQSCWPKd8xmcI18nwkvJTMmZdSE09XZ/NjI9xE4pOmzUoQGdJN0JYBNmAS2c4jKcVyzOWwbUyNPMACUzAwAAEwoH/K6tuseAjlSJUvACXrX2DlaiCbG7fjC2lQSLzqDhVaRTbarpfBEB1mjWkuqYpzgpNjnysLwH5EPgtjK0uSAJSWy0qXnoBT948OtUlNKVgBrsyXLkXaMsaMkedR9yN8xZHC0jmz63+XgPyog1BpmoCmDlR33/AMYH6MAUkILqAScEnLdL+hgiNMASoJqPTIe+GwP1tGn4GlWmr6hCHLspNx/wi4ObvC/kOXCNbMIzFrUEyhUSHpBb3c2MIaxZBUGLh3Aux7+8dFqdBJCQZeplzAglgQtNNWaQxG3aFdNq5YpCU5eo5IfOYWWZ/BXuc8rRzHulQAO7F2ObX/LEaStPNfkBAOXZ3a77f3jR+oCnUkA3u7C1tx6xRE+kOqw+fgkM2A8T90vgqRnavTqADKzZu/ckQvM4epRAVdWAXZ/Tq8bqpgCS5D5c/Zz8QojXBTGzDo2cfr1g+2VBsWHCSwYX74btF06DFVh8wOdq5lbEkpxa9t7df6Q2NYkoANnNr7D9NCtyo1gDo/5S49g3sdoFN0R3Dj0qbv8AnBtQlrBTv0Yb948XrCmzEdL+2RmApSDYmrh0sbf8piQ0NURZ/wAIkHXMFBJYlAizFsOfwJ6RYz0EilKbl7ZJ94yzpVk5DC4d2L/4F4J4Aqe2LWtS4P6MVa/YLNL6yWMhzlmfr/eCSNdp+UKSkq9Oty39fWMmdpkJPMCR5h2Du1trw9pCnNIwMWyXZ+7CA1W9htmmOKaVFxKFv9o2uSH77dhAuLcS09NQSDMUnlyDfuljbpCGsKRcgCxtd9mb9CE5emu5yTYXtawdsQVLbcOo1eEpkGlMxM1KnDqStgO7G8OT9JIDUzyCQospYexYCxGQXxaMwJSGBz6/iILOmpyUAv2Z/du0S1G1DSNHJJdWoFiBlV+ptlvWKISk3AthyVPY2s+YSSUG7ENtazP79Ybl6xLObMWAI9/b+0CTfRtbGk6aSP8Aqs5OHvfa8XTpJWfCTvlzGaOJ3sCp8nZgWfr0gEzjC2IA3IYG57ffPaBpmx/YbSZQ2SkPd2Fos0u1Ye7d/TsIw5euUSwVtnblGGG2PiKfWLKqgSEttZ+7fraNof0HsN7wQo8pP4AN65ik7hiWBLH3B+BCUlaiBUXOfmHUj0aE3TNafRYMkBvgX9zHmTuPz9Gi6U3JsfV/mz9YouaAfQdmgVZqLGYf4rk9XB7XH5xUpu5L2/QyYpU+PfeKTLdP13xGoG56qYMOH6W/CPTO5bH3z9gIXmKJ2/KAqJ6n5x2tDUAcKsh7+4gCgp/M4/lbYbO/3MVkAuS3rsYMu3v67wboABa2GAScCktACgmx3y34NlocCH727mBmR6tjs2+0ZMAmjTEXCgBcl7ZHb5tFkzKmSpVQDN3YZhuZJa2T0is6VZ2s3x2zmDqswlq5QUaQWAzv+IZoiNK1kgggdLFrf0+IYQhIdnc5c/a8VMo3Yn5EHV0AGiSoAgn0y2/zvEn6QHBUxbp0e+8GSSNwRhsdoN9UW8g/XVzC6n0EQGiP8xt2Y7HrBJWmIsSC/VvyhiXrCP4E+zBh949masFuT5Ba774gOU30FWVEhrOPk/0iQIz17MB0cf8A5jyF0yNuIaZKlXLeZm6F26+8NTdGXqfBD+h2HTrEiR1SdSpCldekUsLFjU2/5f5hYKOMDAIzYEvEiQ8FaQQMuesqdzSOUGzvnHx8w8rUEOqosEt6Pj1GI8iRpJABy9QkggKU4Dk+/wDeLDiRKbFgkKF8Fm6bxIkHQjWGJYJNjUMYucEns7QOXLqsEkljckX5Q99tokSJdWYv4Iu7OOVmcWexdqrwWTpU/wAoufT84kSJSkwjQljGG+3WPZUhKbJcDswiRIW2FFwtyAB2GOnaHtOl7lbW3BPtYRIkFqikEmw+o0KUpDKctfZu/Uxn2OD9vyiRIFjZNnseGYo4x0B/rAZ2ovd8xIkERnnjPYXv97fG0VVqOttut4kSC0hegqgQGLNZzuzOMbxFLY2GMnt0AJiRIWhWCTqnSo00tv03Hv6QpM4gpyCSGD5L7Nj1iRItGCYGRCgTyE23cvf9D4ghmKCsFg5N/wAveJEhZKnRkDqCrq9mLfNoiZiQGqI9fizCJEg0YulYwS/tHs1tvziRIm1uFFQp8DEVK9/18RIkag2D8XtEiRIekCz/2Q==" alt="Hampi" />
+      <div class="card-body">
+        <span class="card-tag">Heritage</span>
+        <h2>Hampi</h2>
+        <p>A UNESCO World Heritage Site with magnificent ruins of the Vijayanagara Empire. Ancient temples, boulder landscapes, and royal enclosures make it unmissable.</p>
+      </div>
+      <div class="card-footer">
+        <a href="#" class="visit-link" onclick="event.stopPropagation()">Visit</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="hill station" data-title="Ooty" onclick="openModal(this)">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSg69OzE6WPjNnuhSwHHe4lJ2hIe8fkVDoy0w&s" alt="Ooty" />
+      <div class="card-body">
+        <span class="card-tag">Hill Station</span>
+        <h2>Ooty</h2>
+        <p>The Queen of Hill Stations in Tamil Nadu, known for its toy train, botanical gardens, Nilgiri hills, and cool climate year-round.</p>
+      </div>
+      <div class="card-footer">
+        <a href="#" class="visit-link" onclick="event.stopPropagation()">Visit</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="beach" data-title="Andaman Islands" onclick="openModal(this)">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCDNVNMs2tr7JSebraltOt2FhIx81IIxwAOg&s" alt="Andaman Islands" />
+      <div class="card-body">
+        <span class="card-tag">Beach</span>
+        <h2>Andaman Islands</h2>
+        <p>Crystal-clear turquoise waters, white sandy beaches, vibrant coral reefs, and lush tropical forests. A paradise for snorkelling and diving enthusiasts.</p>
+      </div>
+      <div class="card-footer">
+        <a href="#" class="visit-link" onclick="event.stopPropagation()">Visit</a>
+      </div>
+    </div>
+
+    <!-- No results message -->
+    <p class="no-results" id="noResults">No destinations found. Try a different search.</p>
+  </div>
+
+  <!-- ── MODAL (JavaScript) ──────────────────────── -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <img id="modal-img" src="" alt="" />
+      <div class="modal-body">
+        <h2 id="modal-title"></h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <a id="modal-visit" href="#" class="visit-link">Visit Destination</a>
+          <button class="btn-close" onclick="closeModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── JAVASCRIPT ──────────────────────────────── -->
+  <script>
+    // ── 1. Update card count on load ────────────────
+    function updateCount(visible) {
+      document.getElementById('cardCount').textContent =
+        `Showing ${visible} destination${visible !== 1 ? 's' : ''}`;
+    }
+
+    // ── 2. Filter cards by search text + category ───
+    function filterCards() {
+      const query    = document.getElementById('searchInput').value.toLowerCase().trim();
+      const category = document.getElementById('categoryFilter').value;
+      const cards    = document.querySelectorAll('.card');
+      let   visible  = 0;
+
+      cards.forEach(card => {
+        const title = card.dataset.title.toLowerCase();
+        const cat   = card.dataset.category;
+        const desc  = card.querySelector('p').textContent.toLowerCase();
+
+        const matchSearch   = title.includes(query) || desc.includes(query);
+        const matchCategory = category === 'all' || cat === category;
+
+        if (matchSearch && matchCategory) {
+          card.style.display = 'flex';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      // Show/hide "no results" message
+      document.getElementById('noResults').style.display =
+        visible === 0 ? 'block' : 'none';
+
+      updateCount(visible);
+    }
+
+    // ── 3. Open modal with clicked card's data ──────
+    function openModal(card) {
+      const img   = card.querySelector('img');
+      const title = card.querySelector('h2').textContent;
+      const desc  = card.querySelector('p').textContent;
+
+      document.getElementById('modal-img').src        = img.src;
+      document.getElementById('modal-img').alt        = img.alt;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent  = desc;
+
+      document.getElementById('modalOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden'; // prevent background scroll
+    }
+
+    // ── 4. Close modal ──────────────────────────────
+    function closeModal(e) {
+      if (!e || e.target === document.getElementById('modalOverlay')) {
+        document.getElementById('modalOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Close on Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // ── 5. Init count on page load ──────────────────
+    updateCount(document.querySelectorAll('.card').length);
+  </script>
+
+</body>
+</html>
